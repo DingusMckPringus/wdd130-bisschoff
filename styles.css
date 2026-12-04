@@ -2,7 +2,7 @@
    Style guide (Cathy Bisschoff site plan):
    Primary   #151313  page background
    Secondary #E3E3E3  text
-   Accent 1  #585553  borders, lines, quiet details
+   Accent 1  #585553  borders on cards
    Accent 2  #E8490F  buttons and links only
    Headings: Roboto   Paragraphs: Inter */
 
@@ -13,9 +13,11 @@
     --secondary: #E3E3E3;
     --accent1: #585553;
     --accent2: #E8490F;
+    --accent2-hover: #FF5A1F;
     --heading-font: "Roboto", Arial, sans-serif;
     --text-font: "Inter", Arial, sans-serif;
-    /* side padding that keeps content within 1100px but lets borders run full width */
+    --radius: 12px;
+    /* side padding that keeps content within 1100px */
     --side: max(1.5rem, calc((100% - 1100px) / 2));
 }
 
@@ -54,35 +56,59 @@ p {
     margin: 0 0 1rem;
 }
 
+/* Plain text links (footer) */
 a {
     color: var(--accent2);
 }
 
-a:hover,
-a:focus {
+footer a:hover,
+footer a:focus {
     color: var(--secondary);
 }
 
-/* ---------- Header ---------- */
-/* Logo on the left, site name and tagline on the right */
+/* ---------- Buttons: solid orange, rounded, always ---------- */
+/* Used for the navigation links and the card links */
+
+nav a,
+.button {
+    display: inline-block;
+    padding: 0.55rem 1.25rem;
+    background-color: var(--accent2);
+    color: var(--primary);
+    border-radius: 999px;
+    text-decoration: none;
+    font-family: var(--heading-font);
+    font-weight: 500;
+    transition: background-color 0.2s;
+}
+
+nav a:hover,
+nav a:focus,
+.button:hover,
+.button:focus {
+    background-color: var(--accent2-hover);
+    color: var(--primary);
+}
+
+/* the page you are on */
+nav a[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+/* ---------- Header: logo and name left, navigation right, one band ---------- */
 
 header {
-    display: grid;
-    grid-template-columns: auto 1fr;
+    display: flex;
     align-items: center;
-    column-gap: 1.25rem;
+    flex-wrap: wrap;
+    gap: 1rem 1.25rem;
     padding: 1.5rem var(--side);
 }
 
-/* The logo file also contains the words, so show only the swan circle */
-header img,
-footer img {
-    width: 72px;
-    height: 72px;
-    object-fit: cover;
-    object-position: left center;
-    border-radius: 50%;
-    grid-row: span 2;
+header img {
+    width: 64px;
+    height: 64px;
 }
 
 header p {
@@ -91,48 +117,29 @@ header p {
 }
 
 /* site name */
-header p:first-of-type {
+header div p:first-child {
     font-family: var(--heading-font);
     font-size: 1.6rem;
     font-weight: 300;
 }
 
 /* tagline */
-header p:last-child {
+header div p:last-child {
     font-size: 0.9rem;
     letter-spacing: 0.08em;
 }
 
-/* ---------- Navigation ---------- */
-
 nav {
-    border-top: 1px solid var(--accent1);
-    border-bottom: 1px solid var(--accent1);
+    margin-left: auto;
 }
 
 nav ul {
     display: flex;
-    justify-content: flex-end;
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: 0.75rem;
     margin: 0;
-    padding: 1rem var(--side);
+    padding: 0;
     list-style: none;
-}
-
-nav a {
-    display: block;
-    padding: 0.5rem 1.25rem;
-    border: 1px solid var(--accent1);
-    color: var(--secondary);
-    text-decoration: none;
-    font-family: var(--heading-font);
-}
-
-nav a:hover,
-nav a:focus {
-    border-color: var(--accent2);
-    color: var(--accent2);
 }
 
 /* ---------- Main ---------- */
@@ -182,16 +189,19 @@ main > section:has(> h2) > h2 {
     margin-bottom: 0;
 }
 
+/* card */
 main > section:has(> h2) > div {
-    border: 1px solid var(--accent1);
+    border: 3px solid var(--accent1);
+    border-radius: var(--radius);
+    overflow: hidden;           /* rounds the image's top corners to match the card */
     padding-bottom: 2rem;
 }
 
+/* card image: edge to edge across the top of the card */
 main > section:has(> h2) > div > img {
     width: 100%;
     aspect-ratio: 3 / 2;
-    object-fit: contain;
-    background-color: var(--primary);
+    object-fit: cover;
     margin-bottom: 1.5rem;
 }
 
@@ -200,21 +210,8 @@ main > section:has(> h2) > div > :not(img) {
     margin-right: 1.75rem;
 }
 
-/* card links styled as quiet orange buttons */
-main > section:has(> h2) > div > a {
-    display: inline-block;
+main > section:has(> h2) > div > .button {
     margin-top: 0.5rem;
-    padding: 0.6rem 1.25rem;
-    background-color: var(--accent2);
-    color: var(--primary);
-    text-decoration: none;
-    font-family: var(--heading-font);
-    font-weight: 500;
-}
-
-main > section:has(> h2) > div > a:hover,
-main > section:has(> h2) > div > a:focus {
-    background-color: var(--secondary);
 }
 
 /* Child pages: the h1 sits above the sections */
@@ -222,7 +219,7 @@ main > h1 {
     margin-bottom: 4rem;
 }
 
-/* Child pages: text beside photo, switching sides on the second section */
+/* Child pages: text on the left, image on the right, in every section */
 main > h1 ~ section {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -230,8 +227,9 @@ main > h1 ~ section {
     align-items: center;
 }
 
-main > h1 ~ section:nth-of-type(even) > div {
-    order: 2;
+/* image fills its column */
+main > h1 ~ section > img {
+    width: 100%;
 }
 
 /* ---------- Footer ---------- */
@@ -240,7 +238,6 @@ footer {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 2rem;
-    border-top: 1px solid var(--accent1);
     padding: 3rem var(--side);
     font-size: 0.95rem;
 }
@@ -268,8 +265,9 @@ footer p {
 /* ---------- Small screens ---------- */
 
 @media (max-width: 760px) {
-    nav ul {
-        justify-content: flex-start;
+    nav {
+        margin-left: 0;
+        width: 100%;
     }
 
     h1 { font-size: 2.4rem; }
@@ -286,9 +284,5 @@ footer p {
         grid-column: 1;
         grid-row: auto;
         margin-top: 1.5rem;
-    }
-
-    main > h1 ~ section:nth-of-type(even) > div {
-        order: 0;
     }
 }
